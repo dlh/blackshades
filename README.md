@@ -116,6 +116,10 @@ icculus and zakk. See `Readme` and `IF_THIS_IS_A_README_YOU_HAVE_WON` for detail
 Pushing a tag that starts with `v`, such as `v1.0`, builds the macOS app and the
 Steam Deck archive on GitHub Actions and publishes them as a GitHub release.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 GNU General Public License version 3 or later
