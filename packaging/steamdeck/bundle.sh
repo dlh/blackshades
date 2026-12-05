@@ -44,6 +44,8 @@ rm -rf "$BUILD/stage"
 mkdir -p "$STAGE/lib" "$STAGE/licenses"
 strip -o "$STAGE/blackshades" "$BUILD/blackshades"
 cp COPYING Readme uDevGame_License uDevGame_Readme "$STAGE/"
+# Steam can't read an icon from the binary, so ship one to pick in Steam.
+cp packaging/icon.png "$STAGE/blackshades.png"
 tar -cf - --exclude=Highscore --exclude=.DS_Store Data | tar -xf - -C "$STAGE"
 
 # Bundle what SteamOS doesn't promise, with each library's license. The GL driver,

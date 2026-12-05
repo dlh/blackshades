@@ -31,6 +31,8 @@ Download a prebuilt binary from the
    `mkdir -p ~/Games && tar xzf blackshades-steamdeck.tar.gz -C ~/Games`
 2. In Desktop Mode, choose Steam > Games > Add a Non-Steam Game to My Library and
    add `~/Games/blackshades/blackshades`.
+3. To give it an icon, open the game's Properties in Steam, click the blank
+   square beside its name and choose `~/Games/blackshades/blackshades.png`.
 
 Launched from Steam on a Deck, the game runs fullscreen. Use a gamepad controller
 layout for the controls below; keyboard and mouse layouts also work.
