@@ -41,6 +41,17 @@ strip -o "$APP/Contents/MacOS/blackshades" "$BUILD/blackshades"
 cp COPYING Readme uDevGame_License uDevGame_Readme "$RESOURCES/"
 tar -cf - --exclude=Highscore --exclude=.DS_Store Data | tar -xf - -C "$RESOURCES"
 
+# macOS wants the icon at each of these sizes, plus a double-density copy of each.
+ICONSET="$BUILD/blackshades.iconset"
+rm -rf "$ICONSET"
+mkdir -p "$ICONSET"
+for size in 16 32 128 256 512; do
+	sips -z $size $size packaging/icon.png --out "$ICONSET/icon_${size}x$size.png" >/dev/null
+	sips -z $((size * 2)) $((size * 2)) packaging/icon.png \
+		--out "$ICONSET/icon_${size}x$size@2x.png" >/dev/null
+done
+iconutil -c icns -o "$RESOURCES/blackshades.icns" "$ICONSET"
+
 # Copies a Homebrew library's license files, found at the top of its keg.
 license() {
 	keg=$(dirname "$(dirname "$(realpath "$1")")")
@@ -113,6 +124,8 @@ cat > "$APP/Contents/Info.plist" <<EOF
 	<key>CFBundleDisplayName</key>
 	<string>Black Shades</string>
 	<key>CFBundleExecutable</key>
+	<string>blackshades</string>
+	<key>CFBundleIconFile</key>
 	<string>blackshades</string>
 	<key>CFBundleIdentifier</key>
 	<string>$BUNDLE_ID</string>
