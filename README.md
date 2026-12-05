@@ -26,9 +26,6 @@ cmake --build build -j
 The game finds `Data/` relative to the current directory or the executable, so it
 runs from anywhere.
 
-For AddressSanitizer and UBSan, configure a separate build directory with
-`-DBLACKSHADES_SANITIZE=ON`.
-
 ## macOS app
 
 To build `dist/blackshades-macos.zip`, holding `Black Shades.app` with the Homebrew
