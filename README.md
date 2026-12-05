@@ -8,7 +8,7 @@ are a psychic bodyguard protecting a VIP from assassins. See the
 
 This is a continuation of the [icculus.org port](https://www.icculus.org/blackshades/),
 now using SDL3, OpenAL Soft and OpenGL 2.1. It is tested on macOS (Apple Silicon)
-and Steam Deck.
+and Steam Deck, and builds from source on Linux.
 
 ## Install
 
@@ -37,6 +37,10 @@ Download a prebuilt binary from the
 Launched from Steam on a Deck, the game runs fullscreen. Use a gamepad controller
 layout for the controls below; keyboard and mouse layouts also work.
 
+### Linux
+
+There is no prebuilt package for desktop Linux; [build from source](#from-source).
+
 ## Controls
 
 | Keyboard and mouse | Gamepad | Action |
@@ -54,7 +58,7 @@ layout for the controls below; keyboard and mouse layouts also work.
 | Esc | Start | Menu |
 | Mouse, left click | D-pad or left stick, A or R2 | Choose a menu item |
 | Ctrl+G | | Grab / release the mouse |
-| Option+Return | | Toggle fullscreen |
+| Option+Return or Alt+Return | | Toggle fullscreen |
 
 Gamepad buttons are named by position on an Xbox layout, which matches the Deck.
 On a gamepad, walking also stands you up from a crouch.
@@ -77,10 +81,38 @@ The game writes `config.txt` only when it's missing, so edits to it stay.
 
 ### From source
 
-On macOS with Homebrew:
+Install the dependencies. On macOS with Homebrew:
 
 ```sh
 brew install cmake pkgconf sdl3 openal-soft libvorbis
+```
+
+On Ubuntu 26.04 or later:
+
+```sh
+sudo apt install build-essential cmake pkg-config libsdl3-dev libopenal-dev \
+  libvorbis-dev libgl-dev libglu1-mesa-dev
+```
+
+On Fedora:
+
+```sh
+sudo dnf install gcc-c++ cmake pkgconf-pkg-config SDL3-devel openal-soft-devel \
+  libvorbis-devel mesa-libGL-devel mesa-libGLU-devel
+```
+
+On Arch Linux:
+
+```sh
+sudo pacman -S --needed base-devel cmake sdl3 openal libvorbis glu
+```
+
+Other Linux distributions need the same libraries, with SDL 3.4 or later and
+CMake 3.25 or later. Debian 13 ships SDL 3.2, which is too old.
+
+Then build and run:
+
+```sh
 cmake -S . -B build
 cmake --build build -j
 ./build/blackshades
