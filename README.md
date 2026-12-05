@@ -17,8 +17,8 @@ Download a prebuilt binary from the
 
 ### macOS
 
-1. Unzip `blackshades-macos.zip` and move `Black Shades.app` to Applications or
-   `~/Applications`; opened from Downloads, it may fail to launch.
+1. Unzip `blackshades-<version>-macos.zip` and move `Black Shades.app` to
+   Applications or `~/Applications`; opened from Downloads, it may fail to launch.
 2. Open it. The app is ad-hoc signed, not notarized, so macOS blocks the first
    launch. To allow it, open System Settings > Privacy & Security, click Open Anyway
    next to the message about Black Shades, then click Open Anyway again when the
@@ -26,9 +26,9 @@ Download a prebuilt binary from the
 
 ### Steam Deck
 
-1. Unpack `blackshades-steamdeck.tar.gz` somewhere writable on the Deck; the game
-   saves its settings and high score there:
-   `mkdir -p ~/Games && tar xzf blackshades-steamdeck.tar.gz -C ~/Games`
+1. Unpack `blackshades-<version>-steamdeck.tar.gz` somewhere writable on the
+   Deck; the game saves its settings and high score there:
+   `mkdir -p ~/Games && tar xzf blackshades-*-steamdeck.tar.gz -C ~/Games`
 2. In Desktop Mode, choose Steam > Games > Add a Non-Steam Game to My Library and
    add `~/Games/blackshades/blackshades`.
 3. To give it an icon, open the game's Properties in Steam, click the blank
@@ -40,6 +40,39 @@ layout for the controls below; keyboard and mouse layouts also work.
 ### Linux
 
 There is no prebuilt package for desktop Linux; [build from source](#from-source).
+
+<details>
+<summary>Verify a download</summary>
+
+Releases from 1.0.2 on are
+[immutable](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases),
+signed and attested; earlier releases can't be verified this way.
+
+With the [GitHub CLI](https://cli.github.com), check that the file belongs to
+the release and that the release workflow built it:
+
+```sh
+VERSION=1.0.2
+ARCHIVE=$(ls blackshades-$VERSION-*)
+gh release verify-asset v$VERSION $ARCHIVE --repo dlh/blackshades
+gh attestation verify $ARCHIVE --repo dlh/blackshades \
+    --signer-workflow dlh/blackshades/.github/workflows/release.yml \
+    --source-ref refs/tags/v$VERSION
+```
+
+Or, with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/),
+download `checksums.txt` and `checksums.txt.sigstore.json` next to the file and
+check the signed checksums:
+
+```sh
+VERSION=1.0.2
+cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
+    --certificate-identity https://github.com/dlh/blackshades/.github/workflows/release.yml@refs/tags/v$VERSION \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+sha256sum --check --ignore-missing checksums.txt
+```
+
+</details>
 
 ## Controls
 
@@ -143,8 +176,8 @@ This builds `dist/blackshades-steamdeck.tar.gz`.
 
 ### Releases
 
-Pushing a tag that starts with `v`, such as `v1.0`, builds the macOS app and the
-Steam Deck archive on GitHub Actions and publishes them as a GitHub release.
+Pushing a tag that starts with `v`, such as `v1.0.2`, publishes an immutable
+GitHub release.
 
 ## Credits
 

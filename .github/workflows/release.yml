@@ -11,13 +11,27 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
 
-  # GitHub attaches the tagged source to the release alongside the packages.
   release:
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # Lets cosign sign as this workflow, with no stored key.
+      id-token: write
     steps:
+      # The tag without its v: v1.0 names the packages blackshades-1.0-*.
+      - name: Set the version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # GitHub's own source links are generated on demand, so they can't be
+      # checksummed or signed. Attach the tagged source as a real asset.
+      - name: Archive source
+        run: |
+          mkdir dist
+          git archive --prefix="blackshades-$VERSION/" \
+            -o "dist/blackshades-$VERSION-source.tar.gz" HEAD
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: blackshades-macos.zip
@@ -28,10 +42,50 @@ jobs:
         with:
           name: blackshades-steamdeck.tar.gz
           path: dist
+      # The build names its packages without a version; add it for the release.
+      - name: Add the version to the package names
+        working-directory: dist
+        run: |
+          mv blackshades-macos.zip "blackshades-$VERSION-macos.zip"
+          mv blackshades-steamdeck.tar.gz "blackshades-$VERSION-steamdeck.tar.gz"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Checksum and sign
+        working-directory: dist
+        run: |
+          sha256sum blackshades-* > checksums.txt
+          cosign sign-blob --yes --bundle checksums.txt.sigstore.json checksums.txt
+      # Releases are immutable, so every asset has to be attached here.
       - name: Create release
+        working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/blackshades-macos.zip \
-            dist/blackshades-steamdeck.tar.gz \
+          gh release create "$GITHUB_REF_NAME" blackshades-* \
+            checksums.txt checksums.txt.sigstore.json \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+
+  # Records that this workflow built each file, for gh attestation verify. Its
+  # own job, so a failure re-runs without releasing again.
+  attest:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # The published checksums, only if this workflow signed them at this commit.
+      - name: Verify the published checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --pattern checksums.txt --pattern checksums.txt.sigstore.json
+          cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-github-workflow-sha "$GITHUB_SHA"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: checksums.txt
