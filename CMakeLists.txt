@@ -7,7 +7,9 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-option(BLACKSHADES_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+# For an AddressSanitizer and UBSan build, configure a separate build directory:
+#   cmake -S . -B build-asan \
+#     -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
 
 # Homebrew's openal-soft is keg-only, and CMake's stock FindOpenAL would pick
 # Apple's deprecated framework, so point the config-mode search at it.
@@ -60,8 +62,3 @@ target_include_directories(blackshades PRIVATE Source)
 target_compile_options(blackshades PRIVATE -Wno-narrowing)
 target_link_libraries(blackshades PRIVATE
   SDL3::SDL3 OpenAL::OpenAL OpenGL::GL OpenGL::GLU PkgConfig::VORBISFILE)
-
-if(BLACKSHADES_SANITIZE)
-  target_compile_options(blackshades PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-  target_link_options(blackshades PRIVATE -fsanitize=address,undefined)
-endif()
