@@ -192,5 +192,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-GNU General Public License version 3 or later; see [COPYING](COPYING). The original
-2002 uDevGame license is kept in [uDevGame_License](uDevGame_License) for reference.
+GNU General Public License version 3 or later
+([source via Wikipedia](https://en.wikipedia.org/wiki/Black_Shades)); see
+[COPYING](COPYING). The original 2002 uDevGame license is kept in
+[uDevGame_License](uDevGame_License) for reference.
